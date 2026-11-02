@@ -95,7 +95,7 @@ We're accepting presentations on the [presentation page](/en/present).
 入場料：1500円 (1ドリンク付き)
 
 プレゼン申請はこちらから。
-http://tokyoindies.com/present/
+https://tokyoindies.com/present/
 """
     print(social)
 

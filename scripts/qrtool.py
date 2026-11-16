@@ -51,6 +51,9 @@ def build_qr_pdf(presenters):
     color = "#134f5c"
 
     pdf.set_text_color(0x13, 0x4F, 0x5C)
+    pdf.add_font("mplus", style="",  fname="/usr/share/fonts/rounded-mplus-1c/RoundedMplus1c-Medium.ttf")
+    pdf.add_font("mplus", style="B", fname="/usr/share/fonts/rounded-mplus-1c/RoundedMplus1c-ExtraBold.ttf")
+    pdf.set_font("mplus", size=14)
 
     # columns
     c1w = pdf.epw * 0.4

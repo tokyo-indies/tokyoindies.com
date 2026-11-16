@@ -3,11 +3,23 @@
 import sys
 import re
 
+import argparse
+
+
 from util import read_tsv, fetch_image
 
 from PIL import Image, ImageOps
 
-def build_image(presentations, default="tokyo-indies-3.2.png", rows=2, cols=2, ww=960, hh=540, border=10):
+
+def build_image(
+    presentations,
+    default="tokyo-indies-3.2.png",
+    rows=2,
+    cols=2,
+    ww=960,
+    hh=540,
+    border=10,
+):
     # build a composite image with the lineup
 
     # the final image is 1080x1080 px with 10px borders
@@ -100,11 +112,22 @@ def post_markdown(intro, presentations):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        prog="lineup.py", description="Generate lineup text and image"
+    )
+    parser.add_argument("presentations", help="presentations TSV file")
+    parser.add_argument("-r", "--rows", default=3, help="grid rows")
+    parser.add_argument("-c", "--cols", default=2, help="grid columns")
+    # this image can be changed for seasonal specials
+    parser.add_argument(
+        "-i", "--image", default="tokyo-indies-3.2.png", help="default grid image"
+    )
+    args = parser.parse_args()
 
     intro = "今月の紹介作品:"
 
     # 0. read in tsv
-    with open(sys.argv[1]) as tsvfile:
+    with open(args.presentations) as tsvfile:
         presentations = read_tsv(tsvfile)
 
     # 1. twitter
@@ -126,8 +149,13 @@ def main():
     print("----- markdown -----")
     print(post_markdown(intro, presentations))
 
-    image = build_image(presentations)
+    # other parameters can be added if actually needed
+    image = build_image(
+        presentations, default=args.image, rows=args.rows, cols=args.cols
+    )
+
     image.save("lineup.png")
+    print("Wrote lineup image to lineup.png")
 
 
 if __name__ == "__main__":

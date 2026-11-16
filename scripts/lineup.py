@@ -7,27 +7,30 @@ from util import read_tsv, fetch_image
 
 from PIL import Image, ImageOps
 
-def build_image(presentations, default="tokyo-indies-3.2.png"):
+def build_image(presentations, default="tokyo-indies-3.2.png", rows=2, cols=2, ww=960, hh=540, border=10):
     # build a composite image with the lineup
 
     # the final image is 1080x1080 px with 10px borders
     # so each cell is 525x346
-    sz = (960, 540)
+
+    fw = (ww * cols) + (border * (cols + 1))
+    fh = (hh * rows) + (border * (rows + 1))
+    sz = (ww, hh)
 
     images = [fetch_image(pres["image"]) for pres in presentations]
     default = Image.open(default)
-    while len(images) < 6:
+    while len(images) < (rows * cols):
         images.append(default)
     images = [ImageOps.fit(ii, sz) for ii in images]
 
     margin = 10
     x = margin
     y = margin
-    canvas = Image.new(mode="RGB", size=(1950, 1660), color="white")
+    canvas = Image.new(mode="RGB", size=(fw, fh), color="white")
 
     for ii, image in enumerate(images):
-        row = ii // 2
-        col = ii % 2
+        row = ii // cols
+        col = ii % cols
 
         offset = (
             (margin + (col * margin) + (col * sz[0])),

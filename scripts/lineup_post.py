@@ -14,6 +14,7 @@ def main():
     )
     parser.add_argument("tsv", help="presenter tsv") 
     parser.add_argument("-t", "--twitch", help="twitch link") 
+    parser.add_argument("-d", "--date", help="date of event (default this month)")
     parser.add_argument(
         "-n", "--dryrun", action="store_true", help="Do not write files"
     )
@@ -21,16 +22,18 @@ def main():
     args = parser.parse_args()
     
     jst = ZoneInfo("Asia/Tokyo")
-    now = datetime.now(jst)
+    day = datetime.now(jst)
+    if args.date is not None:
+        day = datetime.fromisoformat(args.date)
 
     with open(args.tsv) as tsvfile:
         presentations = read_tsv(tsvfile)
 
-    shortdate = now.strftime("%Y%m")
+    shortdate = day.strftime("%Y%m")
     ja_content = post_markdown("", presentations).strip()
     japost = f"""---
-title: "{now.year}年{now.month}月のTokyo Indiesで紹介されたゲーム"
-date: {now}
+title: "{day.year}年{day.month}月のTokyo Indiesで紹介されたゲーム"
+date: {day}
 draft: false
 featured_image: "img/tokyo-indies-{shortdate}.png"
 ---
@@ -44,10 +47,10 @@ featured_image: "img/tokyo-indies-{shortdate}.png"
 今回のプレゼンは[Twitch]({args.twitch})で配信しています。また来月アキバで会いましょう！
 """
     en_content = post_markdown("", presentations).strip()
-    mname = now.strftime("%B")
+    mname = day.strftime("%B")
     enpost = f"""---
-title: "Games Shown at {mname} {now.year} Tokyo Indies"
-date: {now}
+title: "Games Shown at {mname} {day.year} Tokyo Indies"
+date: {day}
 draft: false
 featured_image: "img/tokyo-indies-{shortdate}.png"
 ---
@@ -68,7 +71,7 @@ A recording of the presentations is also [viewable on Twitch]({args.twitch}). Se
             os.chdir("..")
 
         assert Path("./content/ja/posts").is_dir(), "Please run from the source dir"
-        isodate = now.isoformat()[:7]
+        isodate = day.isoformat()[:7]
         with open(f"./content/ja/posts/{isodate}-lineup.md", "w") as ofile:
             ofile.write(japost)
         with open(f"./content/en/posts/{isodate}-lineup.md", "w") as ofile:

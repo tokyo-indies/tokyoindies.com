@@ -9,3 +9,7 @@ hugo_stats.json
 .hugo_build.lock
 testhugo.bat
 hugo.exe
+
+__pycache__/
+
+presentations.tsv
